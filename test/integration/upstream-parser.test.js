@@ -1,15 +1,11 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("Ruby heredoc scanner serialization", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-ruby");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.ruby"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-ruby", "source.ruby");
   });
-
-  afterEach(() => editor?.destroy());
 
   it("preserves heredoc terminators longer than 255 characters across edits", async () => {
     const terminator = "A".repeat(300);

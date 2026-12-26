@@ -1,15 +1,12 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("language-ruby indentation boundaries", () => {
   let editor;
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-ruby");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.ruby"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-ruby", "source.ruby");
     editor.update({ tabLength: 4, softTabs: true });
     await editor.whenGrammarSettled();
   });
-  afterEach(() => editor?.destroy());
 
   it("preserves an open list after string interpolation", async () => {
     editor.setText('items = ["#{value}",\n]');

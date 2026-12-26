@@ -1,4 +1,4 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
@@ -7,13 +7,9 @@ const { Point } = require("lumine");
 describe("Ruby highlight query locality", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-ruby");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.ruby"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-ruby", "source.ruby");
   });
-
-  afterEach(() => editor?.destroy());
 
   async function setUp(text) {
     editor.setText(text);
