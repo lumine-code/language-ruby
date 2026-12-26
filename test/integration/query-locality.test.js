@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
@@ -30,45 +32,54 @@ describe("Ruby highlight query locality", () => {
 
   it("keeps hash and block-parameter punctuation leaf-rooted", async () => {
     const query = fs.readFileSync(
-      path.join(__dirname, "..", "grammars", "ruby-highlights.scm"),
+      path.join(__dirname, "../..", "grammars", "ruby-highlights.scm"),
       "utf8",
     );
-    expect(query).not.toContain('(hash\n "{"');
-    expect(query).not.toContain('(block_parameters\n  ","');
-    expect(query).not.toContain("(block_parameters (identifier)");
-    expect(query).not.toContain("(destructured_parameter (identifier)");
-    expect(query).not.toContain("(lambda_parameters (identifier)");
-    expect(query).not.toContain("(method_parameters (identifier)");
-    expect(query).not.toContain('(parenthesized_statements\n "("');
-    expect(query).not.toContain('((string_array ")"');
-    expect(query).not.toContain('((symbol_array ")"');
-    expect(query).not.toMatch(/\(string\s*\n\s*"\\""/);
-    expect(query).not.toMatch(/\(subshell\s*\n\s*"`"/);
-    expect(query).not.toMatch(/\(interpolation\s*\n\s*"#\{"/);
-    expect(query).toContain("(#is? test.childOfType block_parameters)");
+    assert.ok(!query.includes('(hash\n "{"'));
+    assert.ok(!query.includes('(block_parameters\n  ","'));
+    assert.ok(!query.includes("(block_parameters (identifier)"));
+    assert.ok(!query.includes("(destructured_parameter (identifier)"));
+    assert.ok(!query.includes("(lambda_parameters (identifier)"));
+    assert.ok(!query.includes("(method_parameters (identifier)"));
+    assert.ok(!query.includes('(parenthesized_statements\n "("'));
+    assert.ok(!query.includes('((string_array ")"'));
+    assert.ok(!query.includes('((symbol_array ")"'));
+    assert.doesNotMatch(query, /\(string\s*\n\s*"\\""/);
+    assert.doesNotMatch(query, /\(subshell\s*\n\s*"`"/);
+    assert.doesNotMatch(query, /\(interpolation\s*\n\s*"#\{"/);
+    assert.ok(query.includes("(#is? test.childOfType block_parameters)"));
 
     await setUp("value = { key: 1 }\n[1].each { |a,b| a }");
-    expect(editor.scopeDescriptorForBufferPosition([0, 8]).getScopesArray()).toContain(
-      "punctuation.definition.hash.begin.bracket.curly.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([0, 8])
+        .getScopesArray()
+        .includes("punctuation.definition.hash.begin.bracket.curly.ruby"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([1, 13]).getScopesArray()).toContain(
-      "punctuation.separator.parameters.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([1, 13])
+        .getScopesArray()
+        .includes("punctuation.separator.parameters.ruby"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([1, 12]).getScopesArray()).toContain(
-      "variable.parameter.function.block.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([1, 12])
+        .getScopesArray()
+        .includes("variable.parameter.function.block.ruby"),
     );
 
     const hashLines = ["value = {"];
     for (let i = 0; i < 6000; i++) hashLines.push(`  key_${i}: value_${i},`);
     hashLines.push("}");
     await setUp(hashLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const blockLines = ["foo do |"];
     for (let i = 0; i < 6000; i++) blockLines.push(`  value_${i}${i === 5999 ? "" : ","}`);
     blockLines.push("|", "end");
     await setUp(blockLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const methodLines = ["def benchmark("];
     for (let i = 0; i < 6000; i++) {
@@ -76,7 +87,7 @@ describe("Ruby highlight query locality", () => {
     }
     methodLines.push(")", "  nil", "end");
     await setUp(methodLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const lambdaLines = ["value = ->("];
     for (let i = 0; i < 6000; i++) {
@@ -84,36 +95,36 @@ describe("Ruby highlight query locality", () => {
     }
     lambdaLines.push(") { nil }");
     await setUp(lambdaLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const expressionLines = ["value = ("];
     for (let i = 0; i < 6000; i++) expressionLines.push(`  value_${i}`);
     expressionLines.push(")");
     await setUp(expressionLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const wordLines = ["value = %w("];
     for (let i = 0; i < 6000; i++) wordLines.push(`  value_${i}`);
     wordLines.push(")");
     await setUp(wordLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const stringLines = ['value = "'];
     for (let i = 0; i < 6000; i++) stringLines.push(`  line #{value_${i}}`);
     stringLines.push('"');
     await setUp(stringLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const subshellLines = ["value = `"];
     for (let i = 0; i < 6000; i++) subshellLines.push(`  line #{value_${i}}`);
     subshellLines.push("`");
     await setUp(subshellLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
 
     const interpolationLines = ['value = "#{'];
     for (let i = 0; i < 6000; i++) interpolationLines.push(`  value_${i}`);
     interpolationLines.push('}"');
     await setUp(interpolationLines.join("\r\n"));
-    expect((await captures()).length).toBeLessThanOrEqual(96);
+    assert.ok((await captures()).length <= 96);
   });
 });

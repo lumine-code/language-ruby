@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 describe("WASM Tree-sitter Ruby grammar", () => {
@@ -6,11 +8,11 @@ describe("WASM Tree-sitter Ruby grammar", () => {
   });
 
   it("tokenizes classes, methods and keywords", async () => {
-    await runGrammarTests(path.join(__dirname, "fixtures", "classes-wasm-ts.rb"), /#/);
+    await runGrammarTests(path.join(__dirname, "../../spec/fixtures", "classes-wasm-ts.rb"), /#/);
   });
 
   it("folds code", async () => {
-    await runFoldsTests(path.join(__dirname, "fixtures", "folds.rb"), /#/);
+    await runFoldsTests(path.join(__dirname, "../../spec/fixtures", "folds.rb"), /#/);
   });
 
   it("injects the shared Tree-sitter regex grammar", async () => {
@@ -31,9 +33,9 @@ describe("WASM Tree-sitter Ruby grammar", () => {
       return editor.scopeDescriptorForBufferPosition(point).getScopesArray();
     };
 
-    expect(scopesAt("^")).toContain("keyword.control.anchor.regexp");
-    expect(scopesAt("+")).toContain("keyword.operator.quantifier.regexp");
-    expect(scopesAt("$")).toContain("keyword.control.anchor.regexp");
+    assert.ok(scopesAt("^").includes("keyword.control.anchor.regexp"));
+    assert.ok(scopesAt("+").includes("keyword.operator.quantifier.regexp"));
+    assert.ok(scopesAt("$").includes("keyword.control.anchor.regexp"));
   });
 
   it("distinguishes opening and closing block-parameter pipes", async () => {
@@ -52,12 +54,12 @@ describe("WASM Tree-sitter Ruby grammar", () => {
     };
 
     for (const opening of [0, 2]) {
-      expect(scopesAtPipe(opening)).toContain("punctuation.separator.parameters.begin.ruby");
-      expect(scopesAtPipe(opening)).not.toContain("punctuation.separator.parameters.end.ruby");
+      assert.ok(scopesAtPipe(opening).includes("punctuation.separator.parameters.begin.ruby"));
+      assert.ok(!scopesAtPipe(opening).includes("punctuation.separator.parameters.end.ruby"));
     }
     for (const closing of [1, 3]) {
-      expect(scopesAtPipe(closing)).toContain("punctuation.separator.parameters.end.ruby");
-      expect(scopesAtPipe(closing)).not.toContain("punctuation.separator.parameters.begin.ruby");
+      assert.ok(scopesAtPipe(closing).includes("punctuation.separator.parameters.end.ruby"));
+      assert.ok(!scopesAtPipe(closing).includes("punctuation.separator.parameters.begin.ruby"));
     }
   });
 
@@ -69,10 +71,10 @@ describe("WASM Tree-sitter Ruby grammar", () => {
 
     const opening = editor.scopeDescriptorForBufferPosition([0, 10]).getScopesArray();
     const closing = editor.scopeDescriptorForBufferPosition([0, 11]).getScopesArray();
-    expect(opening).toContain("punctuation.definition.begin.regexp.ruby");
-    expect(opening).not.toContain("punctuation.definition.end.regexp.ruby");
-    expect(closing).toContain("punctuation.definition.end.regexp.ruby");
-    expect(closing).not.toContain("punctuation.definition.begin.regexp.ruby");
+    assert.ok(opening.includes("punctuation.definition.begin.regexp.ruby"));
+    assert.ok(!opening.includes("punctuation.definition.end.regexp.ruby"));
+    assert.ok(closing.includes("punctuation.definition.end.regexp.ruby"));
+    assert.ok(!closing.includes("punctuation.definition.begin.regexp.ruby"));
   });
 
   it("distinguishes empty expression and percent-array delimiters", async () => {
@@ -83,41 +85,61 @@ describe("WASM Tree-sitter Ruby grammar", () => {
 
     const expressionOpening = editor.scopeDescriptorForBufferPosition([0, 8]).getScopesArray();
     const expressionClosing = editor.scopeDescriptorForBufferPosition([0, 9]).getScopesArray();
-    expect(expressionOpening).toContain(
-      "punctuation.definition.expression.begin.bracket.round.ruby",
+    assert.ok(
+      expressionOpening.includes("punctuation.definition.expression.begin.bracket.round.ruby"),
     );
-    expect(expressionOpening).not.toContain(
-      "punctuation.definition.expression.end.bracket.round.ruby",
+    assert.ok(
+      !expressionOpening.includes("punctuation.definition.expression.end.bracket.round.ruby"),
     );
-    expect(expressionClosing).toContain("punctuation.definition.expression.end.bracket.round.ruby");
-    expect(expressionClosing).not.toContain(
-      "punctuation.definition.expression.begin.bracket.round.ruby",
+    assert.ok(
+      expressionClosing.includes("punctuation.definition.expression.end.bracket.round.ruby"),
+    );
+    assert.ok(
+      !expressionClosing.includes("punctuation.definition.expression.begin.bracket.round.ruby"),
     );
 
-    expect(editor.scopeDescriptorForBufferPosition([1, 8]).getScopesArray()).toContain(
-      "punctuation.definition.begin.array.bracket.round.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([1, 8])
+        .getScopesArray()
+        .includes("punctuation.definition.begin.array.bracket.round.ruby"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([1, 11]).getScopesArray()).toContain(
-      "punctuation.definition.end.array.bracket.round.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([1, 11])
+        .getScopesArray()
+        .includes("punctuation.definition.end.array.bracket.round.ruby"),
     );
 
     const stringOpening = editor.scopeDescriptorForBufferPosition([2, 7]).getScopesArray();
     const stringClosing = editor.scopeDescriptorForBufferPosition([2, 8]).getScopesArray();
-    expect(stringOpening).toContain("punctuation.definition.string.begin.ruby");
-    expect(stringOpening).not.toContain("punctuation.definition.string.end.ruby");
-    expect(stringClosing).toContain("punctuation.definition.string.end.ruby");
-    expect(stringClosing).not.toContain("punctuation.definition.string.begin.ruby");
-    expect(editor.scopeDescriptorForBufferPosition([3, 8]).getScopesArray()).toContain(
-      "punctuation.definition.string.begin.ruby",
+    assert.ok(stringOpening.includes("punctuation.definition.string.begin.ruby"));
+    assert.ok(!stringOpening.includes("punctuation.definition.string.end.ruby"));
+    assert.ok(stringClosing.includes("punctuation.definition.string.end.ruby"));
+    assert.ok(!stringClosing.includes("punctuation.definition.string.begin.ruby"));
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([3, 8])
+        .getScopesArray()
+        .includes("punctuation.definition.string.begin.ruby"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([3, 11]).getScopesArray()).toContain(
-      "punctuation.definition.string.end.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([3, 11])
+        .getScopesArray()
+        .includes("punctuation.definition.string.end.ruby"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([4, 12]).getScopesArray()).toContain(
-      "punctuation.section.embedded.begin.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([4, 12])
+        .getScopesArray()
+        .includes("punctuation.section.embedded.begin.ruby"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([4, 14]).getScopesArray()).toContain(
-      "punctuation.section.embedded.end.ruby",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([4, 14])
+        .getScopesArray()
+        .includes("punctuation.section.embedded.end.ruby"),
     );
   });
 });

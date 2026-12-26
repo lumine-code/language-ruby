@@ -1,7 +1,8 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("language-ruby editing defaults", () => {
   let editor;
   beforeEach(async () => {
-    jasmine.useRealClock();
     await lumine.packages.activatePackage("language-source");
     await lumine.packages.activatePackage("language-ruby");
 
@@ -16,7 +17,7 @@ describe("language-ruby editing defaults", () => {
     const index = editor.getText().indexOf("empty?");
     editor.setCursorBufferPosition(editor.getBuffer().positionForCharacterIndex(index + 2));
     editor.selectWordsContainingCursors();
-    expect(editor.getSelectedText()).toBe("empty?");
+    assert.equal(editor.getSelectedText(), "empty?");
   });
   it("keeps explicit user word-boundary overrides", () => {
     const options = { scopeSelector: ".source.ruby" };
@@ -25,7 +26,7 @@ describe("language-ruby editing defaults", () => {
       const index = editor.getText().indexOf("empty?");
       editor.setCursorBufferPosition(editor.getBuffer().positionForCharacterIndex(index + 2));
       editor.selectWordsContainingCursors();
-      expect(editor.getSelectedText()).not.toBe("empty?");
+      assert.notEqual(editor.getSelectedText(), "empty?");
     } finally {
       lumine.config.unset("editor.nonWordCharacters", options);
     }
@@ -42,7 +43,7 @@ describe("language-ruby editing defaults", () => {
       "#!/usr/bin/env ruby\n",
       "#!/usr/bin/env -S ruby --version\n",
     ]) {
-      expect(lumine.grammars.selectGrammar("executable", text).scopeName).toBe("source.ruby");
+      assert.equal(lumine.grammars.selectGrammar("executable", text).scopeName, "source.ruby");
     }
     for (const text of [
       "#!/usr/bin/not-ruby",
@@ -50,7 +51,7 @@ describe("language-ruby editing defaults", () => {
       "#!/usr/bin/env ruby.exe-wrapper",
       "some ruby prose",
     ]) {
-      expect(lumine.grammars.selectGrammar("executable", text).scopeName).not.toBe("source.ruby");
+      assert.notEqual(lumine.grammars.selectGrammar("executable", text).scopeName, "source.ruby");
     }
   });
 
@@ -62,7 +63,7 @@ describe("language-ruby editing defaults", () => {
       "Dangerfile",
       "definitions.rbi",
     ]) {
-      expect(lumine.grammars.selectGrammar(filename, "").scopeName).toBe("source.ruby");
+      assert.equal(lumine.grammars.selectGrammar(filename, "").scopeName, "source.ruby");
     }
   });
 
@@ -70,7 +71,7 @@ describe("language-ruby editing defaults", () => {
     await lumine.packages.activatePackage("language-text");
     try {
       lumine.config.set("core.customFileTypes", { "text.plain": ["rbi"] });
-      expect(lumine.grammars.selectGrammar("definitions.rbi", "").scopeName).toBe("text.plain");
+      assert.equal(lumine.grammars.selectGrammar("definitions.rbi", "").scopeName, "text.plain");
     } finally {
       lumine.config.unset("core.customFileTypes");
     }

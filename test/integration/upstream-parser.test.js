@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Ruby heredoc scanner serialization", () => {
   let editor;
 
@@ -13,7 +15,7 @@ describe("Ruby heredoc scanner serialization", () => {
     const terminator = "A".repeat(300);
     editor.setText(`value = <<~${terminator}\ncontent\n${terminator}\n`);
     await editor.languageMode.ready;
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
     editor.getBuffer().setTextInRange(
       [
         [1, 0],
@@ -23,7 +25,7 @@ describe("Ruby heredoc scanner serialization", () => {
     );
     await editor.languageMode.atTransactionEnd();
     const root = editor.languageMode.tree.rootNode;
-    expect(root.hasError).toBe(false);
-    expect(root.descendantsOfType("heredoc_end")[0].text).toBe(terminator);
+    assert.equal(root.hasError, false);
+    assert.equal(root.descendantsOfType("heredoc_end")[0].text, terminator);
   });
 });

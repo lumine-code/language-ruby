@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Conservative ruby indentation", () => {
   let editor;
 
@@ -35,8 +37,8 @@ describe("Conservative ruby indentation", () => {
       editor.setCursorBufferPosition([row, Infinity]);
       editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(row + 1)).toBe(" ".repeat(columns));
-      expect(editor.getCursorBufferPosition().column).toBe(columns);
+      assert.equal(editor.lineTextForBufferRow(row + 1), " ".repeat(columns));
+      assert.equal(editor.getCursorBufferPosition().column, columns);
     });
   }
 
@@ -46,7 +48,7 @@ describe("Conservative ruby indentation", () => {
     editor.setCursorBufferPosition([1, Infinity]);
     editor.insertText("]", { autoIndent: true, autoDecreaseIndent: true });
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(1)).toBe("]");
+    assert.equal(editor.lineTextForBufferRow(1), "]");
   });
 
   it("preserves multiline literal contents during explicit reindent", async () => {
@@ -56,9 +58,9 @@ describe("Conservative ruby indentation", () => {
     editor.getBuffer().clearUndoStack();
     editor.autoIndentBufferRows(0, editor.getLastBufferRow() - 1);
     await editor.whenGrammarSettled();
-    expect(editor.getText()).toBe(source);
+    assert.equal(editor.getText(), source);
     editor.autoIndentBufferRows(0, editor.getLastBufferRow() - 1);
-    expect(editor.getText()).toBe(source);
+    assert.equal(editor.getText(), source);
   });
 
   it("does not add a level after a complete inline branch", async () => {
@@ -68,7 +70,7 @@ describe("Conservative ruby indentation", () => {
       editor.setCursorBufferPosition([0, Infinity]);
       editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(1)).toBe("");
+      assert.equal(editor.lineTextForBufferRow(1), "");
     }
   });
 });
